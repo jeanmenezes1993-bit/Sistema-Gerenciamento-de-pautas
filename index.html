@@ -979,6 +979,36 @@
     flex-wrap: wrap;
   }
 
+  .colab-promocao.colab-promocao-nenhuma {
+    color: var(--text-muted, #64748b);
+    background: rgba(100,116,139,.12);
+  }
+
+  .colab-admissao {
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: .85;
+  }
+
+  .btn-sem-promocao {
+    margin-top: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: .75;
+    width: 100%;
+  }
+  .btn-sem-promocao.ativo {
+    opacity: 1;
+    background: var(--gold-tint);
+    color: var(--gold);
+  }
+
   .colab-promocao.colab-promocao-atrasada {
     color: var(--danger);
     background: var(--danger-tint);
@@ -1823,8 +1853,13 @@
         <input type="text" id="colab-subsetor" placeholder="Ex: Estoque Geral">
       </div>
       <div class="field">
+        <label for="colab-admissao">Início na Empresa</label>
+        <input type="date" id="colab-admissao">
+      </div>
+      <div class="field">
         <label for="colab-promocao">Última Promoção</label>
         <input type="date" id="colab-promocao">
+        <button type="button" class="btn-sem-promocao" id="colab-sem-promocao" aria-pressed="false">Ainda sem promoção</button>
       </div>
     </div>
 
@@ -1864,6 +1899,10 @@
       <div>
         <span class="colab-view-label">Subsetor</span>
         <p id="colab-view-subsetor"></p>
+      </div>
+      <div>
+        <span class="colab-view-label">Início na Empresa</span>
+        <p id="colab-view-admissao"></p>
       </div>
       <div>
         <span class="colab-view-label">Última Promoção</span>
@@ -2530,6 +2569,19 @@
   const colabFuncaoInput = document.getElementById('colab-funcao');
   const colabSubsetorInput = document.getElementById('colab-subsetor');
   const colabPromocaoInput = document.getElementById('colab-promocao');
+  const colabAdmissaoInput = document.getElementById('colab-admissao');
+  const colabSemPromocaoBtn = document.getElementById('colab-sem-promocao');
+
+  function setSemPromocao(ativo) {
+    colabSemPromocaoBtn.classList.toggle('ativo', ativo);
+    colabSemPromocaoBtn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    colabSemPromocaoBtn.textContent = ativo ? '✓ Ainda sem promoção' : 'Ainda sem promoção';
+    colabPromocaoInput.disabled = ativo;
+    if (ativo) colabPromocaoInput.value = '';
+  }
+  colabSemPromocaoBtn.addEventListener('click', () => {
+    setSemPromocao(!colabSemPromocaoBtn.classList.contains('ativo'));
+  });
   const colabAtividadesInput = document.getElementById('colab-atividades');
   const colabAtividadeSecundariaInput = document.getElementById('colab-atividade-secundaria');
 
@@ -2546,7 +2598,9 @@
       atividades: row.atividades || '',
       atividadeSecundaria: row.atividade_secundaria || '',
       ultimaPromocao: row.ultima_promocao,
-      promocaoConfirmada: !!row.promocao_confirmada
+      promocaoConfirmada: !!row.promocao_confirmada,
+      dataAdmissao: row.data_admissao,
+      semPromocao: !!row.sem_promocao
     };
   }
 
@@ -2564,10 +2618,15 @@
     return partes.length ? partes.join(' e ') : 'menos de 1 mês';
   }
 
+  function dataReferenciaPromocao(c) {
+    return c.semPromocao ? c.dataAdmissao : c.ultimaPromocao;
+  }
+
   function isPromocaoAtrasada(c) {
-    if (!c.ultimaPromocao || c.promocaoConfirmada) return false;
+    const ref = dataReferenciaPromocao(c);
+    if (!ref || c.promocaoConfirmada) return false;
     const umAnoMs = 365 * 24 * 60 * 60 * 1000;
-    const dataPromocao = new Date(c.ultimaPromocao + 'T00:00:00');
+    const dataPromocao = new Date(ref + 'T00:00:00');
     return (Date.now() - dataPromocao.getTime()) >= umAnoMs;
   }
 
@@ -2690,7 +2749,17 @@
     colabGrid.innerHTML = visiveis.map(c => {
       const promocaoAtrasada = isPromocaoAtrasada(c);
 
-      const promocaoHtml = c.ultimaPromocao
+      const admissaoHtml = c.dataAdmissao
+        ? `<span class="colab-admissao">📅 Na empresa desde ${colabFormatDate(c.dataAdmissao)} (${tempoSemPromocao(c.dataAdmissao)})</span>`
+        : '';
+
+      const promocaoHtml = c.semPromocao
+        ? promocaoAtrasada
+          ? `<div class="colab-promocao-row">
+               <span class="colab-promocao colab-promocao-atrasada">⚠️ Ainda sem promoção — ${tempoSemPromocao(c.dataAdmissao)} de empresa</span>
+             </div>`
+          : `<span class="colab-promocao colab-promocao-nenhuma">🆕 Ainda sem promoção</span>`
+        : c.ultimaPromocao
         ? promocaoAtrasada
           ? `<div class="colab-promocao-row">
                <span class="colab-promocao colab-promocao-atrasada">⚠️ ${tempoSemPromocao(c.ultimaPromocao)} sem promoção (${colabFormatDate(c.ultimaPromocao)})</span>
@@ -2717,6 +2786,7 @@
             ${c.atividadeSecundaria ? `<span class="colab-badge colab-badge-secundaria" data-id="${c.id}">🔧 Atividade Secundária</span>` : ''}
           </div>
           ${atividadesHtml}
+          ${admissaoHtml}
           ${promocaoHtml}
           <div class="colab-actions">
             <button type="button" class="btn-colab-export" data-id="${c.id}">📄 Exportar</button>
@@ -2738,11 +2808,14 @@
       colabFuncaoInput.value = colaborador.funcao;
       colabSubsetorInput.value = colaborador.subsetor;
       colabPromocaoInput.value = colaborador.ultimaPromocao || '';
+      colabAdmissaoInput.value = colaborador.dataAdmissao || '';
+      setSemPromocao(colaborador.semPromocao);
       colabAtividadesInput.value = colaborador.atividades;
       colabAtividadeSecundariaInput.value = colaborador.atividadeSecundaria;
     } else {
       colabFormTitle.textContent = 'Novo Colaborador';
       colabIdInput.value = '';
+      setSemPromocao(false);
     }
     colabFormOverlay.classList.add('open');
     colabNomeInput.focus();
@@ -2773,12 +2846,16 @@
       subsetor: colabSubsetorInput.value.trim(),
       atividades: colabAtividadesInput.value.trim(),
       atividade_secundaria: colabAtividadeSecundariaInput.value.trim(),
-      ultima_promocao: colabPromocaoInput.value || null
+      ultima_promocao: colabSemPromocaoBtn.classList.contains('ativo') ? null : (colabPromocaoInput.value || null),
+      data_admissao: colabAdmissaoInput.value || null,
+      sem_promocao: colabSemPromocaoBtn.classList.contains('ativo')
     };
 
     const id = colabIdInput.value;
     const colaboradorAtual = id ? colaboradoresCache.find(c => c.id === id) : null;
-    if (colaboradorAtual && (colaboradorAtual.ultimaPromocao || null) !== payload.ultima_promocao) {
+    if (colaboradorAtual && ((colaboradorAtual.ultimaPromocao || null) !== payload.ultima_promocao
+        || colaboradorAtual.semPromocao !== payload.sem_promocao
+        || (colaboradorAtual.dataAdmissao || null) !== payload.data_admissao)) {
       payload.promocao_confirmada = false;
     }
 
@@ -2819,7 +2896,8 @@
     document.getElementById('colab-view-cargo').textContent = colaborador.cargo || 'Cargo não informado';
     document.getElementById('colab-view-funcao').textContent = colaborador.funcao || '—';
     document.getElementById('colab-view-subsetor').textContent = colaborador.subsetor || '—';
-    document.getElementById('colab-view-promocao').textContent = colaborador.ultimaPromocao ? colabFormatDate(colaborador.ultimaPromocao) : '—';
+    document.getElementById('colab-view-admissao').textContent = colaborador.dataAdmissao ? colabFormatDate(colaborador.dataAdmissao) : '—';
+    document.getElementById('colab-view-promocao').textContent = colaborador.semPromocao ? 'Ainda sem promoção' : (colaborador.ultimaPromocao ? colabFormatDate(colaborador.ultimaPromocao) : '—');
     document.getElementById('colab-view-atividades').innerHTML = atividadesToListHtml(colaborador.atividades, 'Sem atividades registradas.');
     const secundariaWrap = document.getElementById('colab-view-secundaria-wrap');
     if (colaborador.atividadeSecundaria) {
@@ -2844,7 +2922,9 @@
     const promocaoAtrasada = isPromocaoAtrasada(c);
     const dataGeracao = new Date().toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
 
-    const promocaoTexto = c.ultimaPromocao
+    const promocaoTexto = c.semPromocao
+      ? `Ainda sem promoção${promocaoAtrasada ? ` — ${tempoSemPromocao(c.dataAdmissao)} de empresa` : ''}`
+      : c.ultimaPromocao
       ? `${colabFormatDate(c.ultimaPromocao)}${promocaoAtrasada ? ` — ${tempoSemPromocao(c.ultimaPromocao)} sem promoção` : ''}`
       : 'Não informada';
 
@@ -2976,6 +3056,10 @@
     <div class="field">
       <label>Subsetor</label>
       <div class="value">${c.subsetor ? escapeHtml(c.subsetor) : '—'}</div>
+    </div>
+    <div class="field">
+      <label>Início na Empresa</label>
+      <div class="value">${c.dataAdmissao ? colabFormatDate(c.dataAdmissao) : '—'}</div>
     </div>
     <div class="field">
       <label>Última Promoção</label>
