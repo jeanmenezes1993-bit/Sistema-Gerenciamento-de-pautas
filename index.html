@@ -1866,7 +1866,7 @@
       <div class="field">
         <label for="colab-promocao">Última Promoção</label>
         <input type="date" id="colab-promocao">
-        <button type="button" class="btn-sem-promocao" id="colab-sem-promocao" aria-pressed="false">Ainda sem promoção</button>
+        <button type="button" class="btn-sem-promocao" id="colab-sem-promocao" aria-pressed="false">Sem promoção</button>
       </div>
     </div>
 
@@ -2582,7 +2582,7 @@
   function setSemPromocao(ativo) {
     colabSemPromocaoBtn.classList.toggle('ativo', ativo);
     colabSemPromocaoBtn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
-    colabSemPromocaoBtn.textContent = ativo ? '✓ Ainda sem promoção' : 'Ainda sem promoção';
+    colabSemPromocaoBtn.textContent = ativo ? '✓ Sem promoção' : 'Sem promoção';
     colabPromocaoInput.disabled = ativo;
     if (ativo) colabPromocaoInput.value = '';
   }
@@ -2763,9 +2763,9 @@
       const promocaoHtml = c.semPromocao
         ? promocaoAtrasada
           ? `<div class="colab-promocao-row">
-               <span class="colab-promocao colab-promocao-atrasada">⚠️ Ainda sem promoção — ${tempoSemPromocao(c.dataAdmissao)} de empresa</span>
+               <span class="colab-promocao colab-promocao-atrasada">⚠️ Sem promoção — ${tempoSemPromocao(c.dataAdmissao)} de empresa</span>
              </div>`
-          : `<span class="colab-promocao colab-promocao-nenhuma">🆕 Ainda sem promoção</span>`
+          : `<span class="colab-promocao colab-promocao-nenhuma">🆕 Sem promoção</span>`
         : c.ultimaPromocao
         ? promocaoAtrasada
           ? `<div class="colab-promocao-row">
@@ -2904,7 +2904,7 @@
     document.getElementById('colab-view-funcao').textContent = colaborador.funcao || '—';
     document.getElementById('colab-view-subsetor').textContent = colaborador.subsetor || '—';
     document.getElementById('colab-view-admissao').textContent = colaborador.dataAdmissao ? colabFormatDate(colaborador.dataAdmissao) : '—';
-    document.getElementById('colab-view-promocao').textContent = colaborador.semPromocao ? 'Ainda sem promoção' : (colaborador.ultimaPromocao ? colabFormatDate(colaborador.ultimaPromocao) : '—');
+    document.getElementById('colab-view-promocao').textContent = colaborador.semPromocao ? 'Sem promoção' : (colaborador.ultimaPromocao ? colabFormatDate(colaborador.ultimaPromocao) : '—');
     document.getElementById('colab-view-atividades').innerHTML = atividadesToListHtml(colaborador.atividades, 'Sem atividades registradas.');
     const secundariaWrap = document.getElementById('colab-view-secundaria-wrap');
     if (colaborador.atividadeSecundaria) {
@@ -2930,7 +2930,7 @@
     const dataGeracao = new Date().toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
 
     const promocaoTexto = c.semPromocao
-      ? `Ainda sem promoção${promocaoAtrasada ? ` — ${tempoSemPromocao(c.dataAdmissao)} de empresa` : ''}`
+      ? `Sem promoção${promocaoAtrasada ? ` — ${tempoSemPromocao(c.dataAdmissao)} de empresa` : ''}`
       : c.ultimaPromocao
       ? `${colabFormatDate(c.ultimaPromocao)}${promocaoAtrasada ? ` — ${tempoSemPromocao(c.ultimaPromocao)} sem promoção` : ''}`
       : 'Não informada';
