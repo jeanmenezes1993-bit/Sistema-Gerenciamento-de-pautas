@@ -799,6 +799,41 @@
 
   .colab-header { margin-bottom: 22px; }
 
+  .colab-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .colab-count-card {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .colab-count-num {
+    font-family: var(--font-serif-corp);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--primary);
+  }
+
+  .colab-count-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  :root[data-theme="dark"] .colab-count-num { color: var(--title-color); }
+
   .colab-header h2 {
     margin: 0 0 4px;
     font-family: var(--font-serif-corp);
@@ -1770,9 +1805,15 @@
   </section>
 
   <section id="colaboradores-section" class="colab-module" style="display:none;">
-    <div class="colab-header">
-      <h2>Cadastro de Colaboradores <span class="count-badge" id="colab-count-badge">0</span></h2>
-      <p>Gestão e acompanhamento da equipe do Estoque</p>
+    <div class="colab-header colab-header-row">
+      <div>
+        <h2>Cadastro de Colaboradores <span class="count-badge" id="colab-count-badge">0</span></h2>
+        <p>Gestão e acompanhamento da equipe do Estoque</p>
+      </div>
+      <div class="colab-count-card" title="Total de colaboradores cadastrados">
+        <span class="colab-count-num" id="colab-count">0</span>
+        <span class="colab-count-label" id="colab-count-label">colaboradores cadastrados</span>
+      </div>
     </div>
 
     <div class="colab-toolbar">
@@ -2720,6 +2761,11 @@
   function renderColaboradores() {
     populateColabFilters();
     colabCountBadge.textContent = colaboradoresCache.length;
+
+    const totalColabs = colaboradoresCache.length;
+    document.getElementById('colab-count').textContent = totalColabs;
+    document.getElementById('colab-count-label').textContent =
+      totalColabs === 1 ? 'colaborador cadastrado' : 'colaboradores cadastrados';
 
     const termo = colabSearch.value.trim().toLowerCase();
     const subsetorFiltro = colabFilterSubsetor.value;
