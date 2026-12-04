@@ -1295,12 +1295,25 @@
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     padding: 32px 28px;
-    animation: login-card-in .55s cubic-bezier(.16,1,.3,1) both;
   }
 
-  @keyframes login-card-in {
-    from { opacity: 0; transform: translateY(18px) scale(.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+  /* Entrada em cascata: cada filho direto do cartão (ícone, título, campos, botão)
+     surge em sequência, em vez do cartão inteiro aparecer de uma vez só. */
+  .login-card > * {
+    opacity: 0;
+    animation: login-item-in .5s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  .login-card > *:nth-child(1) { animation-delay: .05s; }
+  .login-card > *:nth-child(2) { animation-delay: .15s; }
+  .login-card > *:nth-child(3) { animation-delay: .27s; }
+  .login-card > *:nth-child(4) { animation-delay: .39s; }
+  .login-card > *:nth-child(5) { animation-delay: .51s; }
+  .login-card > *:nth-child(6) { animation-delay: .58s; }
+
+  @keyframes login-item-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .login-logo {
@@ -1332,7 +1345,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .login-card { animation: none; }
+    .login-card > * { animation: none; opacity: 1; }
     .login-logo::after { animation: none; display: none; }
   }
 
